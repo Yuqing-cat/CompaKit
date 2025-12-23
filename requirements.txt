@@ -1,0 +1,23 @@
+# CompaKit Requirements
+
+# Core dependencies
+requests>=2.31.0
+pyyaml>=6.0
+
+# Data analysis and visualization (for notebooks)
+pandas>=2.0.0
+matplotlib>=3.7.0
+jupyter>=1.0.0
+
+# Azure SDK for ARM template deployments (optional, for advanced scenarios)
+azure-mgmt-resource>=23.0.0
+azure-identity>=1.15.0
+
+# Optional: Azure Key Vault integration
+# azure-keyvault-secrets>=4.7.0
+
+# Development dependencies (optional)
+# pytest>=7.4.0
+# pytest-cov>=4.1.0
+# black>=23.0.0
+# flake8>=6.0.0

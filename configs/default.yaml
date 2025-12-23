@@ -1,0 +1,67 @@
+"""
+Example configuration file for CompaKit
+"""
+
+# Azure Configuration
+azure:
+  subscriptionId: "your-subscription-id"
+  resourceGroupName: "your-resource-group"
+  location: "eastus2euap"
+  armEndpoint: "Canary"  # or "Prod"
+
+# Workspace Configuration
+workspace:
+  namePrefix: "rcb-test"
+  type: "Serverless"  # or "Hybrid"
+  sku: "premium"
+
+# API Configuration
+api:
+  createVersion: "2026-01-01"
+  validateVersion: "2026-01-01"
+
+# Authentication (use Azure Key Vault or environment variables in production)
+auth:
+  # Never commit tokens to git!
+  tokenSource: "env:AZURE_TOKEN"  # or "keyvault:vault-name/secret-name"
+
+# Test Configuration
+test:
+  dryRun: false
+  maxRetries: 5
+  backoffSeconds: 2
+
+# Polling Configuration
+polling:
+  provisioningIntervalSec: 15
+  provisioningTimeoutSec: 2700  # 45 minutes
+  deletionIntervalSec: 20
+  deletionTimeoutSec: 1800  # 30 minutes
+
+# Reporting Configuration
+reporting:
+  outputDir: "./results/runs"
+  formats:
+    - json
+    - markdown
+    - html
+  saveResponses: true  # Save full API responses
+  compareWithBaseline: false  # Compare with previous runs
+
+# Scenarios to Run
+scenarios:
+  - name: crud_basic
+    enabled: true
+    iterations: 1
+  
+  - name: stress_create
+    enabled: false
+    iterations: 10
+    concurrency: 3
+  
+  - name: api_compatibility
+    enabled: false
+    apiVersions:
+      - "2024-01-01"
+      - "2025-01-01"
+      - "2026-01-01"
