@@ -46,4 +46,15 @@ class ArmClient:
         r = requests.request(method, url, headers=self.headers, json=payload)
         parsed = safe_json(r)
         preview = (r.text or "")[:800] if parsed is None else json.dumps(parsed)[:800]
+        
+        # If request failed (4xx or 5xx), print detailed error information
+        if r.status_code >= 400:
+            print(f"[ARM ERROR] HTTP {r.status_code} - Request failed")
+            if parsed:
+                print(f"[ARM ERROR] Response body:")
+                print(json.dumps(parsed, indent=2))
+            elif r.text:
+                print(f"[ARM ERROR] Response text:")
+                print(r.text[:2000])  # Print more of the error text
+        
         return {"method": method, "api": api_version, "url": url, "status": r.status_code, "json": parsed, "text": preview}

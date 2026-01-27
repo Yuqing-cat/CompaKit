@@ -1,53 +1,28 @@
 ﻿# CompaKit
 
-Benchmarking toolkit for Azure Databricks workspace operations.
+🤖 **Generated entirely by GitHub Copilot** 🤖
 
-## Features
+A simple toolkit to validate Azure Databricks API health through Jupyter notebooks.
 
-- Scenario-based testing framework
-- Multiple report formats (JSON, HTML, Markdown, CSV)
-- Interactive Jupyter notebooks
-- Support for serverless workspaces, private endpoints, and CMK
-
-## Quick Start
+## Setup
 
 ```bash
-# Install dependencies
 pip install -r requirements.txt
-
-# Run basic CRUD test
-jupyter notebook notebooks/quickstart.ipynb
+az login
 ```
 
-## Notebooks
+## Usage
 
-- **quickstart.ipynb** - Basic workspace CRUD operations
-- **advanced_private_endpoint.ipynb** - Serverless workspace with private endpoints
-- **serverless_cmk_rotation.ipynb** - Customer-managed key rotation testing
+Open any notebook to start testing:
+
+```bash
+jupyter notebook notebooks/quickstart.ipynb
+```
 
 ## Structure
 
 ```
-src/
- core/           # ARM and workspace clients
- scenarios/      # Test scenarios
- payloads/       # Payload generators
- reporters/      # Report generators
- utils/          # Utilities
-
-notebooks/          # Jupyter notebooks for testing
+compakit/       # Python package (clients, scenarios, payloads, reporters)
+notebooks/      # Jupyter notebooks for testing
+configs/        # YAML configs
 ```
-
-## Configuration
-
-Set your Azure token as an environment variable:
-
-```bash
-export ARM_TOKEN="your-token-here"
-```
-
-Or set it directly in the notebook CONFIG dictionary (not recommended for commits).
-
-## License
-
-MIT License

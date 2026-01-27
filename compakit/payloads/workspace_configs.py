@@ -4,21 +4,41 @@ Enhanced payload generators with template support
 from typing import Dict, Any, Optional
 import json
 from pathlib import Path
+from datetime import datetime
+
+
+def _parse_api_version(api_version: str) -> datetime:
+    """
+    Parse API version string to datetime for comparison.
+    Handles formats like: 2024-05-01, 2025-06-01-preview
+    """
+    # Remove '-preview' suffix if present
+    version_date = api_version.replace('-preview', '')
+    return datetime.strptime(version_date, '%Y-%m-%d')
 
 
 def build_create_payload(workspace_type: str, location: str, 
                         subscription_id: Optional[str] = None,
                         resource_group: Optional[str] = None,
+                        api_version: Optional[str] = None,
                         custom_props: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """
     Build workspace creation payload with optional customizations.
+    
+    API Version Considerations:
+    - Before 2025-06-01-preview: computeMode property did not exist, all workspaces were Hybrid
+    - 2025-06-01-preview and later: computeMode property introduced, supports "Serverless"
     
     Args:
         workspace_type: "Serverless" or "Hybrid"
         location: Azure region
         subscription_id: Required for Hybrid
         resource_group: Required for Hybrid
+        api_version: API version for the request (e.g., "2024-05-01", "2025-06-01-preview")
         custom_props: Additional properties to merge
+    
+    Raises:
+        ValueError: If Serverless workspace requested with API version before 2025-06-01-preview
     """
     base_payload = {
         "location": location,
@@ -26,15 +46,39 @@ def build_create_payload(workspace_type: str, location: str,
         "tags": {}
     }
     
+    # Determine if computeMode property is supported
+    supports_compute_mode = True
+    if api_version:
+        try:
+            version_date = _parse_api_version(api_version)
+            compute_mode_introduced = datetime(2025, 6, 1)
+            supports_compute_mode = version_date >= compute_mode_introduced
+        except ValueError:
+            # If we can't parse the version, assume modern API
+            supports_compute_mode = True
+    
     if workspace_type.lower() == "serverless":
+        if not supports_compute_mode:
+            raise ValueError(
+                f"Serverless workspace requires API version 2025-06-01-preview or later. "
+                f"Current API version: {api_version}. "
+                f"Serverless compute mode was not available in older API versions."
+            )
         base_payload["properties"] = {"computeMode": "Serverless"}
     elif workspace_type.lower() == "hybrid":
         if not subscription_id or not resource_group:
             raise ValueError("Hybrid workspace requires subscription_id and resource_group")
-        base_payload["properties"] = {
-            "computeMode": "Hybrid",
-            "managedResourceGroupId": f"/subscriptions/{subscription_id}/resourceGroups/{resource_group}-managed"
-        }
+        
+        if supports_compute_mode:
+            # Modern API: can optionally include computeMode (though it's the default)
+            base_payload["properties"] = {
+                "managedResourceGroupId": f"/subscriptions/{subscription_id}/resourceGroups/{resource_group}-managed"
+            }
+        else:
+            # Legacy API: computeMode property does not exist, only set managedResourceGroupId
+            base_payload["properties"] = {
+                "managedResourceGroupId": f"/subscriptions/{subscription_id}/resourceGroups/{resource_group}-managed"
+            }
     else:
         raise ValueError(f"Unknown workspace_type: {workspace_type}")
     

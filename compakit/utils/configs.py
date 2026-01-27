@@ -1,5 +1,6 @@
 
-import re, time
+import re
+from datetime import datetime
 
 def normalize_name(s: str) -> str:
     s = s.lower().strip()
@@ -17,4 +18,6 @@ def compose_base_url(arm_host: str, subscription_id: str, resource_group: str, w
     return f"{arm_host}/subscriptions/{subscription_id}/resourceGroups/{resource_group}/providers/Microsoft.Databricks/workspaces/{ws_name}"
 
 def default_ws_name(workspace_type: str) -> str:
-    return normalize_name(f"rcb-{workspace_type}-{int(time.time())}")
+    # Format: compakit-{type}-{MMdd}-{HHmm} e.g., compakit-serverless-0127-1430
+    timestamp = datetime.now().strftime("%m%d-%H%M")
+    return normalize_name(f"compakit-{workspace_type}-{timestamp}")
